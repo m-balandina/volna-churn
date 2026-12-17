@@ -1,8 +1,12 @@
-select p.plan_name, p.price_month, u.signup_channel, COUNT(s.subscription_id) as all_quan_plan,
-sum(case when s.ended_on is not null then 1 else 0 end) as ended_sub,
-round((sum(case when s.ended_on is not null then 1 else 0 end)*100.0/
-COUNT(s.subscription_id)),2) as percentage_ended,
-round(avg(JULIANDAY(s.ended_on) - JULIANDAY(s.started_on)),2) as avg_days_gone
+-- Тариф × канал привлечения: число подписок, число и доля завершённых,
+-- средняя длительность завершённой подписки в днях (считается только по завершённым).
+-- Порядок строк — по названию тарифа, чтобы читать в привычном виде.
+
+select p.plan_name, p.price_month, u.signup_channel, 
+	count(s.subscription_id) as subs_total,
+	sum(case when s.ended_on is not null then 1 else 0 end) as ended_sub,
+	round((avg(s.ended_on is not null)* 100.0),2) as pct_ended,
+	round(avg(julianday(s.ended_on) - julianday(s.started_on)),2) as avg_days_gone
 from subscriptions s
 	inner join plans p 
 	on p.plan_id = s.plan_id
